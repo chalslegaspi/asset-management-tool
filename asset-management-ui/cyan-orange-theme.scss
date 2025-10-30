@@ -1,0 +1,14 @@
+@use '@angular/material' as mat;
+
+$cyan-palette: mat.define-palette(mat.$cyan-palette);
+$orange-palette: mat.define-palette(mat.$orange-palette);
+
+$theme: mat.define-light-theme((
+  color: (
+    primary: $cyan-palette,
+    accent: $orange-palette,
+    warn: mat.define-palette(mat.$red-palette),
+  )
+));
+
+@include mat.all-component-themes($theme);

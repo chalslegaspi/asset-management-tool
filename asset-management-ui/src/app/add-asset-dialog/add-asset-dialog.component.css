@@ -1,0 +1,158 @@
+:host ::ng-deep .mat-dialog-container {
+  background: #fff !important;
+  color: #23272f !important;
+  box-shadow: 0 4px 24px rgba(25, 118, 210, 0.18);
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  padding: 0;
+}
+:host {
+  display: block;
+  font-family: 'Inter', 'Roboto', 'Arial', sans-serif;
+}
+.dialog-title {
+  display: flex;
+  align-items: center;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1976d2;
+  letter-spacing: 0.5px;
+  background: #fff;
+  margin-bottom: 4px;
+  border-radius: 8px 8px 0 0;
+  padding: 12px 0 8px 0;
+}
+.export-icon {
+  color: #1976d2;
+  font-size: 28px;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+.dialog-outer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 75vh; /* Controls the total dialog height on desktop */
+}
+.dialog-content {
+  background: #fff;
+  color: #23272f;
+  padding: 16px 8px 0 8px;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 4px 20px rgba(25, 118, 210, 0.10);
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+  max-height: 60vh; /* Ensures the content area scrolls if needed */
+}
+.column-selector {
+  margin-bottom: 10px;
+}
+.radio-group {
+  display: flex;
+  gap: 28px;
+  margin-bottom: 0;
+  margin-top: 2px;
+}
+.radio-option {
+  font-size: 16px;
+  color: #1976d2 !important;
+  background: transparent;
+  margin-bottom: 6px;
+  padding: 0 10px 0 0;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+.radio-option:hover {
+  background: #e3f2fd;
+}
+.checkbox-list {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #f5f5f5;
+  padding: 8px 0 4px 8px;
+  border-radius: 4px;
+  border: 1px solid #ececec;
+  box-shadow: 0 2px 6px rgba(25, 118, 210, 0.08);
+}
+mat-checkbox {
+  color: #1976d2 !important;
+  font-size: 15px;
+  margin-bottom: 3px;
+  padding: 4px 0;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+mat-checkbox:hover {
+  background: #e3f2fd;
+}
+:host ::ng-deep .mat-checkbox .mat-checkbox-label {
+  color: #23272f !important;
+}
+:host ::ng-deep .mat-radio-label-content {
+  color: #23272f !important;
+}
+.dialog-actions {
+  background: #fff;
+  border-top: 1px solid #ececec;
+  padding: 18px 12px 10px 12px;
+  border-radius: 0 0 8px 8px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.action-button {
+  color: #1976d2 !important;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  margin-left: 8px;
+  border-radius: 4px;
+}
+.export-button {
+  background: linear-gradient(90deg, #1976d2 0%, #90caf9 100%);
+  color: #fff !important;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.15);
+  border-radius: 4px;
+  margin-left: 10px;
+}
+mat-icon {
+  vertical-align: middle;
+  color: #fff !important;
+  font-size: 20px;
+}
+.form-fields {
+  margin-top: 15px;
+}
+.full-width {
+  width: 100%;
+  margin-bottom: 16px;
+}
+@media (max-width: 600px) {
+  .dialog-outer {
+    max-height: 95vh;
+  }
+  .dialog-content {
+    padding: 10px 0 0 0;
+    max-height: 70vh;
+  }
+  .radio-group {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .checkbox-list {
+    max-height: 120px;
+    padding-left: 2px;
+  }
+  .dialog-actions {
+    padding: 10px 6px 6px 6px;
+  }
+}

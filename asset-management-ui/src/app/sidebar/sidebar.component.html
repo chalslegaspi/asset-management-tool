@@ -1,0 +1,33 @@
+<mat-nav-list>
+  <mat-list-item routerLink="/main" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+    <mat-icon matListIcon></mat-icon>
+    <span>Summary</span>
+  </mat-list-item>
+  <mat-list-item routerLink="/assets" routerLinkActive="active">
+    <mat-icon matListIcon></mat-icon>
+    <span>View All</span>
+  </mat-list-item>
+  <mat-divider></mat-divider>
+  <mat-list-item routerLink="/terminal/T1" routerLinkActive="active">
+    <mat-icon matListIcon></mat-icon>
+    <span>Terminal 1</span>
+  </mat-list-item>
+  <mat-list-item routerLink="/terminal/T2" routerLinkActive="active">
+    <mat-icon matListIcon></mat-icon>
+    <span>Terminal 2</span>
+  </mat-list-item>
+  <mat-list-item routerLink="/terminal/T3" routerLinkActive="active">
+    <mat-icon matListIcon></mat-icon>
+    <span>Terminal 3</span>
+  </mat-list-item>
+  <mat-list-item routerLink="/terminal/MHS DFC" routerLinkActive="active">
+    <mat-icon matListIcon></mat-icon>
+    <span>MHS DFC</span>
+  </mat-list-item>
+  <mat-divider></mat-divider>
+  <!-- Add Asset nav link at the bottom -->
+  <mat-list-item (click)="openAddDialog($event)" style="cursor:pointer;">
+    <mat-icon matListIcon></mat-icon>
+    <span>Add Asset</span>
+  </mat-list-item>
+</mat-nav-list>

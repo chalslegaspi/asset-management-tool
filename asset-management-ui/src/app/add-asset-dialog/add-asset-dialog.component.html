@@ -1,0 +1,43 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon class="export-icon">add</mat-icon>
+  Add Asset
+</h2>
+<div class="dialog-outer">
+  <div mat-dialog-content class="dialog-content">
+    <div class="column-selector">
+      <mat-radio-group [(ngModel)]="addAll" class="radio-group">
+        <mat-radio-button [value]="true" class="radio-option">
+          <b>Add All Columns</b>
+        </mat-radio-button>
+        <mat-radio-button [value]="false" class="radio-option">
+          <span>Select Columns</span>
+        </mat-radio-button>
+      </mat-radio-group>
+      <!-- Checkboxes only appear if addAll === false -->
+      <div *ngIf="!addAll" class="checkbox-list">
+        <mat-checkbox *ngFor="let col of columns"
+                      [checked]="selectedColumns.has(col)"
+                      (change)="toggleColumn(col, $event)">
+          {{ displayCol(col) }}
+        </mat-checkbox>
+      </div>
+    </div>
+    <div class="form-fields">
+      <ng-container *ngFor="let col of columns">
+        <ng-container *ngIf="addAll || selectedColumns.has(col)">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ displayCol(col) }}</mat-label>
+            <input matInput [(ngModel)]="asset[col]" [required]="requiredColumns.includes(col)" name="{{col}}" autocomplete="off">
+          </mat-form-field>
+        </ng-container>
+      </ng-container>
+    </div>
+  </div>
+  <div mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button (click)="dialogRef.close()" class="action-button">Cancel</button>
+    <button mat-raised-button color="primary" (click)="onAdd()" [disabled]="!isValid()" class="action-button export-button">
+      <mat-icon>add</mat-icon>
+      Add
+    </button>
+  </div>
+</div>

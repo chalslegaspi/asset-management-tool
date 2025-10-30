@@ -1,0 +1,11 @@
+<div *ngIf="loading" class="loading-overlay">
+  <mat-spinner></mat-spinner>
+</div>
+<div *ngIf="error" class="error-message">
+  {{ error }}
+</div>
+<h2>{{ terminalName }}</h2>
+<app-asset-table *ngIf="!loading && assets.length > 0" [assets]="assets"></app-asset-table>
+<div *ngIf="!loading && assets.length === 0">
+  <p>No assets found for this terminal.</p>
+</div>

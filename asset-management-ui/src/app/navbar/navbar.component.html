@@ -1,0 +1,13 @@
+<nav class="navbar">
+  <div class="navbar-title">Asset Management</div>
+  <div class="navbar-links">
+    <!-- Home and Assets removed from here! -->
+    <span *ngIf="auth.isLoggedIn()" class="user-info">
+      Welcome, <strong>{{ auth.getUsername() }}</strong>
+      <span *ngIf="auth.isAdmin()" class="role-badge admin">[Admin]</span>
+      <span *ngIf="auth.isUser()" class="role-badge user">[User]</span>
+    </span>
+    <button mat-button (click)="logout()" aria-label="Logout" *ngIf="auth.isLoggedIn()">Logout</button>
+    <a routerLink="/login" *ngIf="!auth.isLoggedIn()" aria-label="Login">Login</a>
+  </div>
+</nav>

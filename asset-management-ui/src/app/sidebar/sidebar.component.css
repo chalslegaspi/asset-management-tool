@@ -1,0 +1,25 @@
+:host,
+.sidebar,
+.mat-sidenav {
+  width: 220px;
+  background: #f59342;
+  border-right: 0px solid #ececec;
+  border-top-right-radius: 0 !important;
+  height: 100%;
+  min-height: 100vh;
+  display: block;
+}
+.mat-list-item {
+  color: #222;
+  font-weight: 500;
+  font: bold;
+  border-radius: 4px;
+}
+.mat-list-item.active,
+.mat-list-item:hover {
+  background: #fff3e0 !important;
+  color: #d35400 !important;
+}
+.mat-list-item .mat-icon {
+  margin-right: 12px;
+}

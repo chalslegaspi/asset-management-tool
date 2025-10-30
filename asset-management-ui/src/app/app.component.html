@@ -1,0 +1,13 @@
+<ng-container *ngIf="!isLoginPage">
+  <app-navbar></app-navbar>
+  <div class="app-container" style="display: flex; min-height: 100vh;">
+    <app-sidebar (addAsset)="openAddDialog()"></app-sidebar>
+    <div class="content-area">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+  <app-footer></app-footer>
+</ng-container>
+<ng-container *ngIf="isLoginPage">
+  <router-outlet></router-outlet>
+</ng-container>

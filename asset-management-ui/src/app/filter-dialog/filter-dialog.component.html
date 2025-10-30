@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>Filter Assets</h2>
+<div mat-dialog-content>
+  <mat-form-field appearance="outline" class="search-input">
+    <mat-label>Search</mat-label>
+    <input matInput [(ngModel)]="data.searchValue" placeholder="Search assets..." />
+  </mat-form-field>
+  <mat-form-field appearance="outline" class="header-dropdown">
+    <mat-label>Terminal</mat-label>
+    <mat-select [(ngModel)]="data.selectedTerminal">
+      <mat-option value="">All</mat-option>
+      <mat-option *ngFor="let terminal of data.terminalOptions" [value]="terminal">{{ terminal }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" class="header-dropdown">
+    <mat-label>Location</mat-label>
+    <mat-select [(ngModel)]="data.selectedLocation">
+      <mat-option value="">All</mat-option>
+      <mat-option *ngFor="let location of data.locationOptions" [value]="location">{{ location }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" class="header-dropdown">
+    <mat-label>Type</mat-label>
+    <mat-select [(ngModel)]="data.selectedType">
+      <mat-option value="">All</mat-option>
+      <mat-option *ngFor="let type of data.typeOptions" [value]="type">{{ type }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <div class="column-filters">
+    <ng-container *ngFor="let column of data.displayedColumns">
+      <mat-form-field appearance="outline" class="filter-input">
+        <mat-label>{{ column }}</mat-label>
+        <input matInput [(ngModel)]="data.columnFilters[column]" placeholder="Filter..." />
+      </mat-form-field>
+    </ng-container>
+  </div>
+</div>
+<div mat-dialog-actions align="end">
+  <button mat-stroked-button (click)="clearFilters()">Clear</button>
+  <button mat-raised-button color="primary" (click)="applyFilters()">Apply</button>
+</div>

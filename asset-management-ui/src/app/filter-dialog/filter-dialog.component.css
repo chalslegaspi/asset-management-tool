@@ -1,0 +1,19 @@
+.search-input {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.header-dropdown {
+  width: 180px;
+  min-width: 120px;
+  margin-right: 12px;
+}
+.column-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.filter-input {
+  width: 120px;
+  min-width: 90px;
+}

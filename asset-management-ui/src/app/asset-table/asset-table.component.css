@@ -1,0 +1,157 @@
+body, .table-container {
+  background: #a8a3a2 !important;
+  color: #fafafa !important;
+}
+
+.toolbar-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.toolbar-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.toolbar-right {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.search-field {
+  width: 250px;
+  margin-right: 16px;
+}
+
+.asset-table-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 70vh;
+  min-height: 400px;
+  background: none;
+}
+
+.table-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-width: 900px;
+  background: #23272f;
+  padding: 15px;
+  border-radius: 2px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+}
+
+.mat-table {
+  width: 100%;
+  background: #23272f;
+  color: #fafafa;
+}
+
+.sticky-header .mat-header-row {
+  position: sticky;
+  top: 0;
+  background: #1e2230;
+  z-index: 10;
+}
+
+.mat-header-cell, .mat-cell {
+  font-size: 15px;
+  color: #fafafa;
+}
+
+.mat-header-cell {
+  font-weight: bold;
+  background: #2c3142;
+  color: #90caf9;
+  border-bottom: 2px solid #263238;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  padding: 0 8px;
+}
+
+/* Dropdown wrapper ensures vertical centering */
+.header-dropdown-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding-top: 20px;
+}
+
+.header-dropdown {
+  width: 180px;
+  min-width: 120px;
+  margin: 0;
+  padding: 0;
+}
+
+.header-dropdown .mat-form-field-wrapper,
+.header-dropdown .mat-form-field-flex {
+  align-items: center;
+  display: flex;
+  height: 40px;
+  margin: 0;
+}
+
+.header-dropdown .mat-form-field-infix {
+  padding: 0 8px !important;
+}
+
+.mat-row:nth-child(even) {
+  background: #23272f;
+}
+.mat-row:nth-child(odd) {
+  background: #262b36;
+}
+
+.loading-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(30,34,48,0.85);
+  z-index: 100;
+}
+
+.dialog-filter-bar {
+  display: none;
+}
+
+.mat-icon-button {
+  margin-right: 4px;
+  color: #90caf9;
+}
+
+@media (max-width: 900px) {
+  .table-scroll {
+    min-width: 0;
+    padding: 8px;
+  }
+  .toolbar-bar {
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .toolbar-right {
+    justify-content: flex-start;
+  }
+}
+
+mat-paginator {
+  flex-shrink: 0;
+  background: #b3adab;
+  border-radius: 0 0 2px 2px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+  margin-top: 0;
+}
+
+/* Keep the rest of your existing styles unchanged */

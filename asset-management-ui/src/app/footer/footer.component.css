@@ -1,0 +1,21 @@
+.app-footer {
+  width: 100vw; /* full viewport width */
+  background: #222632;
+  color: #90caf9;
+  text-align: center;
+  font-size: 14px;
+  border-top: 1px solid #263238;
+  padding: 5px 0;
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 1000;
+}
+.app-footer a {
+  color: #90caf9;
+  text-decoration: underline;
+  transition: color 0.2s;
+}
+.app-footer a:hover {
+  color: #fff;
+}
