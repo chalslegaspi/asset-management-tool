@@ -6,8 +6,9 @@ import { SidebarComponent } from './sidebar/sidebar.component';
 import { AddAssetDialogComponent } from './add-asset-dialog/add-asset-dialog.component';
 import { AssetService } from './asset.service';
 import { CommonModule } from '@angular/common';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { RouterModule } from '@angular/router';
+import { HttpClientModule } from '@angular/common/http'; // <-- Add this
 
 @Component({
   selector: 'app-root',
@@ -20,7 +21,9 @@ import { RouterModule } from '@angular/router';
     FooterComponent,
     SidebarComponent,
     AddAssetDialogComponent,
-    RouterModule
+    RouterModule,
+    MatDialogModule,      // <-- Add this
+    HttpClientModule      // <-- Add this
   ],
 })
 export class AppComponent {
@@ -37,16 +40,10 @@ export class AppComponent {
   }
 
   openAddDialog() {
-    const dialogRef = this.dialog.open(AddAssetDialogComponent, {
-      width: '400px'
-    });
+    const dialogRef = this.dialog.open(AddAssetDialogComponent, { width: '400px' });
 
     dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.assetService.addAsset(result).subscribe({
-          next: () => { /* No need to manually update table; service does it */ }
-        });
-      }
+      if (result) this.assetService.addAsset(result).subscribe();
     });
   }
 }

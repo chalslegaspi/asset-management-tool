@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { LogService } from '../log.service';
+import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-login',
@@ -14,12 +15,13 @@ import { Router } from '@angular/router';
 export class LoginComponent {
   loginForm: FormGroup;
   errorMsg: string = '';
-  showPassword: boolean = false; // <-- Added for show/hide password
+  showPassword: boolean = false;
 
   constructor(
     private fb: FormBuilder,
-    private http: HttpClient,
-    private router: Router
+    private router: Router,
+    private logService: LogService,
+    private authService: AuthService
   ) {
     this.loginForm = this.fb.group({
       username: ['', Validators.required],
@@ -32,27 +34,28 @@ export class LoginComponent {
   }
 
   onSubmit() {
-    if (this.loginForm.valid) {
-      const loginData = this.loginForm.value;
-      this.http.post<any>('http://localhost:5000/api/login', loginData)
-        .subscribe({
-          next: (response) => {
-            if (response.success) {
-              // Store token, role, username
-              localStorage.setItem('token', response.token);
-              localStorage.setItem('role', response.role);
-              localStorage.setItem('username', response.username);
+    if (!this.loginForm.valid) return;
 
-              this.errorMsg = '';
-              this.router.navigate(['/main']);
-            } else {
-              this.errorMsg = response.message || 'Login failed.';
-            }
-          },
-          error: (error) => {
-            this.errorMsg = error.error?.message || 'Server error. Try again.';
-          }
-        });
-    }
+    const { username, password } = this.loginForm.value;
+    console.log('Submitting login (via AuthService):', { username });
+
+    this.authService.login(username, password).subscribe({
+      next: (ok) => {
+        console.log('LOGIN RESPONSE (handled by AuthService):', ok);
+        if (ok) {
+          this.errorMsg = '';
+          this.logService.log('login', 'User logged in successfully.', this.authService.getUsername());
+          this.router.navigate(['/main']);
+        } else {
+          this.errorMsg = 'Login failed.';
+          this.logService.log('login_failed', `Login failed for ${username}`, username);
+        }
+      },
+      error: (error) => {
+        console.log('LOGIN ERROR (browser):', error);
+        this.errorMsg = error?.error?.message || error?.message || 'Server error. Try again.';
+        this.logService.log('login_failed', `Login error for ${username}: ${this.errorMsg}`, username);
+      }
+    });
   }
 }

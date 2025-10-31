@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { AuthService } from './auth.service';
+import { environment } from '../environments/environment';
 
 export interface Asset {
   [key: string]: any;
@@ -32,48 +34,70 @@ export interface Asset {
   PATH_B_Gateway: string;
   MS_Office: string;
   AntiVirus: string;
+  CreatedAt?: string;
+  UpdatedAt?: string;
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class AssetService {
-  private apiUrl = 'http://localhost:5000/assets';
+  // Build API base that works with either:
+  // - environment.apiBaseUrl (full backend URL),
+  // - environment.apiBase (alias), or
+  // - fall back to '/api' for the Angular dev-server proxy.
+  private API_BASE = ((environment.apiBaseUrl || environment.apiBase || '').replace(/\/+$/, '')) || '/api';
+  private apiUrl = `${this.API_BASE}/assets`;
   private assetsSubject = new BehaviorSubject<Asset[]>([]);
   public assets$ = this.assetsSubject.asObservable();
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private auth: AuthService) {}
+
+  private getAuthHeaders(): { headers?: HttpHeaders } {
+    const token = this.auth.getAccessToken() || localStorage.getItem('token');
+    if (token) return { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) };
+    return {};
+  }
 
   getAssets(): Observable<Asset[]> {
-    // Always update the subject when fetching from API
-    this.http.get<Asset[]>(this.apiUrl).subscribe(assets => this.assetsSubject.next(assets));
-    return this.assets$;
+    return this.http.get<Asset[]>(this.apiUrl, this.getAuthHeaders())
+      .pipe(tap(assets => this.assetsSubject.next(assets)));
   }
 
   getAsset(id: number): Observable<Asset> {
-    return this.http.get<Asset>(`${this.apiUrl}/${id}`);
+    return this.http.get<Asset>(`${this.apiUrl}/${id}`, this.getAuthHeaders());
   }
 
-  addAsset(asset: Asset, token?: string): Observable<any> {
-    const options = token ? { headers: { Authorization: 'Bearer ' + token } } : {};
-    return this.http.post<Asset>(this.apiUrl, asset, options).pipe(
-      tap((newAsset: Asset) => {
-        // Immediately update the cache for table
+  addAsset(asset: Asset): Observable<Asset> {
+    return this.http.post<Asset>(this.apiUrl, asset, this.getAuthHeaders())
+      .pipe(tap(newAsset => {
+        this.assetsSubject.next([...this.assetsSubject.value, newAsset]);
+      }));
+  }
+
+  updateAsset(id: number, asset: Asset): Observable<Asset> {
+    const { ID, ...payload } = asset;
+    return this.http.put<Asset>(`${this.apiUrl}/${id}`, payload, this.getAuthHeaders())
+      .pipe(tap(updated => {
         const current = this.assetsSubject.value;
-        this.assetsSubject.next([...current, newAsset]);
-      })
-    );
+        const index = current.findIndex(a => a.ID === id);
+        if (index > -1) {
+          current[index] = updated;
+          this.assetsSubject.next([...current]);
+        }
+      }));
   }
 
-  updateAsset(id: number, asset: Asset, token: string): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${id}`, asset, {
-      headers: { Authorization: 'Bearer ' + token }
-    });
+  deleteAsset(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`, this.getAuthHeaders())
+      .pipe(tap(() => {
+        this.assetsSubject.next(this.assetsSubject.value.filter(a => a.ID !== id));
+      }));
   }
 
-  deleteAsset(id: number, token: string): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`, {
-      headers: { Authorization: 'Bearer ' + token }
-    });
+  getRecentlyAddedAssets(): Observable<Asset[]> {
+    return this.http.get<Asset[]>(`${this.apiUrl}/recently-added`, this.getAuthHeaders());
+  }
+
+  getRecentlyUpdatedAssets(): Observable<Asset[]> {
+    return this.http.get<Asset[]>(`${this.apiUrl}/recently-updated`, this.getAuthHeaders());
   }
 }

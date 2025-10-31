@@ -3,18 +3,14 @@ const sql = require('mssql');
 let pool;
 
 function getConfigFromEnv() {
-  const useInstance = !!process.env.DB_INSTANCE;
-  const encryptFlag = process.env.DB_ENCRYPT === 'true';
-
-  const cfg = {
-    user: process.env.DB_USER || 'sa',
-    password: process.env.DB_PASSWORD || '',
-    server: process.env.DB_HOST || 'localhost',
-    ...(useInstance ? {} : { port: Number(process.env.DB_PORT || 1433) }),
-    database: process.env.DB_NAME || 'master',
+  return {
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    server: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 1433),
+    database: process.env.DB_NAME,
     options: {
-      ...(useInstance ? { instanceName: process.env.DB_INSTANCE } : {}),
-      encrypt: encryptFlag,
+      encrypt: process.env.DB_ENCRYPT === 'true',
       trustServerCertificate: true,
       enableArithAbort: true
     },
@@ -22,8 +18,6 @@ function getConfigFromEnv() {
     connectionTimeout: 15000,
     requestTimeout: 15000
   };
-
-  return cfg;
 }
 
 function translatePlaceholders(sqlText, params = []) {
@@ -34,9 +28,15 @@ function translatePlaceholders(sqlText, params = []) {
 
 async function connect() {
   if (pool && pool.connected) return pool;
-  pool = new sql.ConnectionPool(getConfigFromEnv());
-  await pool.connect();
-  return pool;
+  try {
+    pool = new sql.ConnectionPool(getConfigFromEnv());
+    await pool.connect();
+    console.log('✅ MSSQL connected successfully');
+    return pool;
+  } catch (err) {
+    console.error('❌ MSSQL connection error:', err);
+    throw err;
+  }
 }
 
 async function close() {

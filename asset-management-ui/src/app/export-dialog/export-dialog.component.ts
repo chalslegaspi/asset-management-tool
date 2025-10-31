@@ -5,7 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon'; // <-- ADD THIS
+import { MatIconModule } from '@angular/material/icon';
+import { LogService } from '../log.service'; // <-- ADD THIS
 
 @Component({
   selector: 'app-export-dialog',
@@ -18,7 +19,7 @@ import { MatIconModule } from '@angular/material/icon'; // <-- ADD THIS
     MatRadioModule,
     MatCheckboxModule,
     MatButtonModule,
-    MatIconModule // <-- ADD THIS
+    MatIconModule
   ]
 })
 export class ExportDialogComponent {
@@ -28,7 +29,8 @@ export class ExportDialogComponent {
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: { allColumns: string[] },
-    public dialogRef: MatDialogRef<ExportDialogComponent>
+    public dialogRef: MatDialogRef<ExportDialogComponent>,
+    private logService: LogService // <-- ADD THIS
   ) {
     this.columns = data.allColumns;
     this.selectedColumns = new Set(this.columns);
@@ -38,6 +40,16 @@ export class ExportDialogComponent {
     const result = this.exportAll
       ? { exportAll: true }
       : { exportAll: false, columns: Array.from(this.selectedColumns) };
+
+    // LOG EXPORT ACTION
+    this.logService.log(
+      'export',
+      this.exportAll
+        ? `Exported all columns: [${this.columns.join(', ')}]`
+        : `Exported selected columns: [${Array.from(this.selectedColumns).join(', ')}]`,
+      localStorage.getItem('username') || 'unknown'
+    );
+
     this.dialogRef.close(result);
   }
 

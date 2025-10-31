@@ -9,7 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar'; // <-- ADD THIS!
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AssetService, Asset } from '../asset.service';
@@ -17,6 +17,8 @@ import { AuthService } from '../auth.service';
 import { AssetDetailsDialogComponent } from '../asset-details-dialog/asset-details-dialog.component';
 import { FilterDialogComponent } from '../filter-dialog/filter-dialog.component';
 import { ExportDialogComponent } from '../export-dialog/export-dialog.component';
+import { ActionConfirmationDialogComponent } from '../action-confirmation-dialog/action-confirmation-dialog.component';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Component({
   selector: 'app-asset-table',
@@ -35,22 +37,13 @@ import { ExportDialogComponent } from '../export-dialog/export-dialog.component'
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    MatDialogModule,
-    ExportDialogComponent
+    MatDialogModule
   ]
 })
 export class AssetTableComponent implements OnInit, AfterViewInit, OnChanges {
   @Input() assets: Asset[] | null = null;
 
-  displayedColumns: string[] = [
-    'Terminal',
-    'Location',
-    'Type',
-    'End_User',
-    'Host_Name',
-    'DA_Asset'
-  ];
-
+  displayedColumns: string[] = ['Terminal', 'Location', 'Type', 'End_User', 'Host_Name', 'DA_Asset'];
   dataSource = new MatTableDataSource<Asset>([]);
   loading = true;
 
@@ -73,8 +66,9 @@ export class AssetTableComponent implements OnInit, AfterViewInit, OnChanges {
   constructor(
     private assetService: AssetService,
     private dialog: MatDialog,
-    private snackBar: MatSnackBar, // <-- ADD THIS!
-    public auth: AuthService
+    private snackBar: MatSnackBar,
+    public auth: AuthService,
+    private http: HttpClient
   ) {}
 
   ngOnInit() {
@@ -90,6 +84,7 @@ export class AssetTableComponent implements OnInit, AfterViewInit, OnChanges {
         },
         error: () => {
           this.loading = false;
+          this.showSnackBar('Failed to load assets. Please login.');
         }
       });
     }
@@ -119,10 +114,12 @@ export class AssetTableComponent implements OnInit, AfterViewInit, OnChanges {
       if (this.selectedTerminal && data.Terminal !== this.selectedTerminal) return false;
       if (this.selectedLocation && data.Location !== this.selectedLocation) return false;
       if (this.selectedType && data.Type !== this.selectedType) return false;
+
       if (this.searchValue) {
         const dataStr = Object.values(data).join(' ').toLowerCase();
         if (!dataStr.includes(this.searchValue.toLowerCase())) return false;
       }
+
       const filters = JSON.parse(filter || '{}');
       for (const column of Object.keys(this.columnFilters)) {
         if (this.columnFilters[column]) {
@@ -136,14 +133,21 @@ export class AssetTableComponent implements OnInit, AfterViewInit, OnChanges {
   }
 
   filterByHeaderDropdown() { this.setFilterPredicate(); }
-  applyFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.searchValue = filterValue;
-    this.setFilterPredicate();
-  }
+  applyFilter(event: Event) { this.searchValue = (event.target as HTMLInputElement).value; this.setFilterPredicate(); }
   clearSearch() { this.searchValue = ''; this.setFilterPredicate(); }
   applyColumnFilters() { this.setFilterPredicate(); }
   clearColumnFilters() { this.columnFilters = {}; this.setFilterPredicate(); }
+
+  // Use AuthService.getAccessToken() and fall back to localStorage if still present
+  private getAuthHeaders(): { headers?: HttpHeaders } {
+    const token = (this.auth && typeof this.auth.getAccessToken === 'function')
+      ? this.auth.getAccessToken()
+      : localStorage.getItem('token');
+    if (token) {
+      return { headers: new HttpHeaders({ 'Authorization': `Bearer ${token}` }) };
+    }
+    return {};
+  }
 
   openFilterDialog() {
     const dialogRef = this.dialog.open(FilterDialogComponent, {
@@ -173,27 +177,14 @@ export class AssetTableComponent implements OnInit, AfterViewInit, OnChanges {
     });
   }
 
+  // No change needed here, since password confirmation and update are now handled in AssetDetailsDialogComponent
   editAsset(updatedAsset: Asset) {
-    const idx = this.dataSource.data.findIndex(a => a.ID === updatedAsset.ID);
-    if (idx > -1) {
-      this.dataSource.data[idx] = { ...updatedAsset };
-      this.dataSource._updateChangeSubscription();
-      this.showSnackBar('Asset updated successfully!'); // <-- ADD
-    }
+    // Deprecated: DO NOT call this from showAssetDetails anymore!
   }
 
+  // No change needed here, since password confirmation and deletion are now handled in AssetDetailsDialogComponent
   deleteAsset(id: number) {
-    if (!this.auth.isAdmin()) return;
-    this.assetService.deleteAsset(id, this.auth.getToken()).subscribe({
-      next: () => {
-        this.dataSource.data = this.dataSource.data.filter(a => a.ID !== id);
-        this.dataSource._updateChangeSubscription();
-        this.showSnackBar('Asset deleted successfully!'); // <-- ADD
-      },
-      error: (err) => {
-        this.showSnackBar('Failed to delete asset.'); // <-- ADD
-      }
-    });
+    // Deprecated: DO NOT call this from showAssetDetails anymore!
   }
 
   exportToCSV() {
@@ -206,13 +197,10 @@ export class AssetTableComponent implements OnInit, AfterViewInit, OnChanges {
     dialogRef.afterClosed().subscribe(result => {
       if (!result) return;
       let columnsToExport = allColumns;
-      if (!result.exportAll && result.columns) {
-        columnsToExport = result.columns;
-      }
-      const filteredData = this.dataSource.filteredData;
-      const csvRows = [];
-      csvRows.push(columnsToExport.join(','));
-      for (const row of filteredData) {
+      if (!result.exportAll && result.columns) columnsToExport = result.columns;
+      const csvRows = [columnsToExport.join(',')];
+
+      for (const row of this.dataSource.filteredData) {
         const values = columnsToExport.map(col => {
           let val = row[col];
           if (val === undefined || val === null) return '';
@@ -222,8 +210,8 @@ export class AssetTableComponent implements OnInit, AfterViewInit, OnChanges {
         });
         csvRows.push(values.join(','));
       }
-      const csvContent = csvRows.join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+
+      const blob = new Blob([csvRows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
       link.setAttribute('download', `assets_export_${new Date().toISOString().slice(0,10)}.csv`);
@@ -234,23 +222,20 @@ export class AssetTableComponent implements OnInit, AfterViewInit, OnChanges {
   }
 
   showAssetDetails(asset: Asset) {
-    const dialogRef = this.dialog.open(AssetDetailsDialogComponent, {
-      data: asset,
-      width: '400px'
-    });
+    const dialogRef = this.dialog.open(AssetDetailsDialogComponent, { data: asset, width: '400px' });
 
     dialogRef.afterClosed().subscribe(result => {
       if (!result) return;
-      if (result.action === 'edit') {
-        this.editAsset(result.asset);
-      }
-      if (result.action === 'delete') {
-        this.deleteAsset(result.asset.ID);
+      // Remove calls to editAsset and deleteAsset here to prevent double password prompt
+      // Instead, refresh table data after edit/delete:
+      if (result.action === 'edit' || result.action === 'delete') {
+        this.assetService.getAssets().subscribe({
+          next: assets => this.setData(assets)
+        });
       }
     });
   }
 
-  // --- ADD THIS SNACKBAR HELPER ---
   showSnackBar(message: string) {
     this.snackBar.open(message, 'Close', {
       duration: 2500,

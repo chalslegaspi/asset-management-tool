@@ -1,13 +1,15 @@
 import { Component, Inject } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef, MatDialog } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
-import { MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { FormsModule } from '@angular/forms';
 import { AssetService, Asset } from '../asset.service';
 import { AuthService } from '../auth.service';
+import { ActionConfirmationDialogComponent } from '../action-confirmation-dialog/action-confirmation-dialog.component';
+import { HttpClientModule, HttpClient, HttpHeaders } from '@angular/common/http';
+import { LogService } from '../log.service';
 
 @Component({
   selector: 'app-asset-details-dialog',
@@ -26,7 +28,7 @@ import { AuthService } from '../auth.service';
         <div class="edit-row" *ngFor="let key of keys">
           <mat-form-field appearance="fill" class="edit-field">
             <mat-label>{{ key }}</mat-label>
-            <input matInput [(ngModel)]="asset[key]" name="{{key}}" [readonly]="key === 'ID'" />
+            <input matInput [(ngModel)]="asset[key]" name="{{key}}" [readonly]="key==='ID'" />
           </mat-form-field>
         </div>
       </form>
@@ -40,39 +42,13 @@ import { AuthService } from '../auth.service';
     </mat-dialog-actions>
   `,
   styles: [`
-    .asset-table {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .asset-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 4px 0;
-      border-bottom: 1px solid #eee;
-    }
-    .asset-key {
-      font-weight: 500;
-      color: #3f51b5;
-      min-width: 120px;
-    }
-    .asset-value {
-      word-break: break-word;
-      max-width: 250px;
-    }
-    .edit-row {
-      margin-bottom: 10px;
-    }
-    .edit-field {
-      width: 100%;
-    }
-    mat-dialog-actions {
-      margin-top: 16px;
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-    }
+    .asset-table { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .asset-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #eee; }
+    .asset-key { font-weight: 500; color: #3f51b5; min-width: 120px; }
+    .asset-value { word-break: break-word; max-width: 250px; }
+    .edit-row { margin-bottom: 10px; }
+    .edit-field { width: 100%; }
+    mat-dialog-actions { margin-top: 16px; display: flex; gap: 8px; justify-content: flex-end; }
   `],
   standalone: true,
   imports: [
@@ -81,7 +57,8 @@ import { AuthService } from '../auth.service';
     MatButtonModule,
     MatInputModule,
     MatFormFieldModule,
-    FormsModule
+    FormsModule,
+    HttpClientModule
   ]
 })
 export class AssetDetailsDialogComponent {
@@ -94,9 +71,11 @@ export class AssetDetailsDialogComponent {
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: Asset,
     public dialogRef: MatDialogRef<AssetDetailsDialogComponent>,
-    private dialog: MatDialog,
     private assetService: AssetService,
-    public auth: AuthService
+    public auth: AuthService,
+    private dialog: MatDialog,
+    private http: HttpClient,
+    private logService: LogService
   ) {
     this.asset = { ...data };
     this.originalAsset = { ...data };
@@ -104,8 +83,9 @@ export class AssetDetailsDialogComponent {
   }
 
   enableEdit() {
-    if (!this.auth.isAdmin()) return;
-    this.editMode = true;
+    if (this.auth.isAdmin()) {
+      this.editMode = true;
+    }
   }
 
   cancelEdit() {
@@ -113,46 +93,99 @@ export class AssetDetailsDialogComponent {
     this.editMode = false;
   }
 
-  async onSave() {
+  // Password confirmation before update
+  onSave() {
     if (!this.auth.isAdmin()) return;
-    const confirmDialog = this.dialog.open(
-      (await import('../confirm-update-dialog/confirm-update-dialog.component')).ConfirmUpdateDialogComponent,
-      {
-        data: {
-          oldAsset: this.originalAsset,
-          newAsset: this.asset
-        },
-        width: '400px'
-      }
-    );
-    const confirmed = await confirmDialog.afterClosed().toPromise();
-    if (confirmed) {
-      this.saving = true;
-      this.assetService.updateAsset(this.asset.ID!, this.asset, this.auth.getToken()).subscribe({
+    const { ID, ...payload } = this.asset;
+
+    const dialogRef = this.dialog.open(ActionConfirmationDialogComponent, {
+      width: '400px',
+      data: { action: 'update', assetId: this.asset.ID }
+    });
+
+    dialogRef.afterClosed().subscribe(password => {
+      if (!password) return;
+
+      this.http.post<any>(
+        'http://localhost:5000/api/confirm-action',
+        { password, action: 'update', assetId: this.asset.ID },
+        this.getAuthHeaders()
+      ).subscribe({
         next: () => {
-          this.saving = false;
-          this.editMode = false;
-          this.dialogRef.close({ action: 'edit', asset: this.asset });
+          this.saving = true;
+          this.assetService.updateAsset(this.asset.ID!, payload as Asset).subscribe({
+            next: updatedAsset => {
+              this.saving = false;
+              this.editMode = false;
+              this.asset = { ...updatedAsset };
+              // LOG UPDATE — use AuthService to get username if available
+              this.logService.log(
+                'update',
+                `Updated asset: ${JSON.stringify(updatedAsset)}`,
+                this.auth.getUsername() || 'unknown'
+              );
+              this.dialogRef.close({ action: 'edit', asset: updatedAsset });
+            },
+            error: (err) => {
+              this.saving = false;
+              alert('Failed to update asset.');
+            }
+          });
         },
-        error: () => {
-          this.saving = false;
-          alert('Failed to update asset.');
+        error: (err) => {
+          alert('Password confirmation failed. Asset update NOT performed.');
         }
       });
-    }
+    });
   }
 
   onDelete() {
     if (!this.auth.isAdmin()) return;
-    if (confirm('Are you sure you want to delete this asset?')) {
-      this.assetService.deleteAsset(this.asset.ID!, this.auth.getToken()).subscribe({
+    const dialogRef = this.dialog.open(ActionConfirmationDialogComponent, {
+      width: '400px',
+      data: { action: 'delete', assetId: this.asset.ID }
+    });
+
+    dialogRef.afterClosed().subscribe(password => {
+      if (!password) return;
+
+      this.http.post<any>(
+        'http://localhost:5000/api/confirm-action',
+        { password, action: 'delete', assetId: this.asset.ID },
+        this.getAuthHeaders()
+      ).subscribe({
         next: () => {
-          this.dialogRef.close({ action: 'delete', asset: this.asset });
+          if (confirm('Are you sure you want to delete this asset?')) {
+            this.assetService.deleteAsset(this.asset.ID!).subscribe({
+              next: () => {
+                // LOG DELETE
+                this.logService.log(
+                  'delete',
+                  `Deleted asset: ${JSON.stringify(this.asset)}`,
+                  this.auth.getUsername() || 'unknown'
+                );
+                this.dialogRef.close({ action: 'delete', asset: this.asset });
+              },
+              error: (err) => {
+                alert('Failed to delete asset.');
+              }
+            });
+          }
         },
-        error: () => {
-          alert('Failed to delete asset.');
+        error: (err) => {
+          alert('Password confirmation failed. Asset deletion NOT performed.');
         }
       });
+    });
+  }
+
+  private getAuthHeaders(): { headers?: HttpHeaders } {
+    const token = (this.auth && typeof this.auth.getAccessToken === 'function')
+      ? this.auth.getAccessToken()
+      : localStorage.getItem('token');
+    if (token) {
+      return { headers: new HttpHeaders({ 'Authorization': `Bearer ${token}` }) };
     }
+    return {};
   }
 }

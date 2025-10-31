@@ -5,6 +5,7 @@
   {{ error }}
 </div>
 
+<!-- ✅ Terminal summary cards FIRST -->
 <div class="terminal-cards">
   <mat-card *ngFor="let t of terminalCounts" class="terminal-card mat-elevation-z3">
     <mat-card-header>
@@ -16,3 +17,39 @@
     </mat-card-content>
   </mat-card>
 </div>
+
+<!-- ✅ Recently Added Assets BELOW terminal cards -->
+<mat-card class="mat-elevation-z2" style="max-width:600px; margin:32px auto 0 auto;">
+  <mat-card-header>
+    <mat-card-title>Recently Added Assets</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <ul style="padding-left:16px;">
+      <li *ngFor="let asset of recentlyAdded">
+        <b>{{ asset.Terminal }}</b> - {{ asset.Location }}
+        <span *ngIf="asset.CreatedAt">
+          (Added: {{ asset.CreatedAt | date:'short' }})
+        </span>
+      </li>
+      <li *ngIf="recentlyAdded.length === 0" style="color:gray;">No recent additions.</li>
+    </ul>
+  </mat-card-content>
+</mat-card>
+
+<!-- ✅ Recently Updated Assets BELOW terminal cards -->
+<mat-card class="mat-elevation-z2" style="max-width:600px; margin:24px auto;">
+  <mat-card-header>
+    <mat-card-title>Recently Updated Assets</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <ul style="padding-left:16px;">
+      <li *ngFor="let asset of recentlyUpdated">
+        <b>{{ asset.Terminal }}</b> - {{ asset.Location }}
+        <span *ngIf="asset.UpdatedAt">
+          (Updated: {{ asset.UpdatedAt | date:'short' }})
+        </span>
+      </li>
+      <li *ngIf="recentlyUpdated.length === 0" style="color:gray;">No recent updates.</li>
+    </ul>
+  </mat-card-content>
+</mat-card>

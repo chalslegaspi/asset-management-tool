@@ -21,6 +21,9 @@ export class MainPageComponent implements OnInit {
   assets: Asset[] = [];
   terminalCounts: { terminal: string, count: number }[] = [];
 
+  recentlyAdded: Asset[] = [];
+  recentlyUpdated: Asset[] = [];
+
   terminalList = [
     { name: 'Terminal 1', code: 'T1' },
     { name: 'Terminal 2', code: 'T2' },
@@ -31,12 +34,13 @@ export class MainPageComponent implements OnInit {
   constructor(private assetService: AssetService) {}
 
   ngOnInit() {
+    // Load all assets (existing code)
     this.assetService.getAssets().subscribe({
       next: (data: Asset[]) => {
         this.assets = data;
         this.terminalCounts = this.terminalList.map(t => ({
           terminal: t.name,
-          count: this.assets.filter(a => a['Terminal'] === t.code).length   // <-- FIXED HERE
+          count: this.assets.filter(a => a['Terminal'] === t.code).length
         }));
         this.loading = false;
       },
@@ -44,6 +48,18 @@ export class MainPageComponent implements OnInit {
         this.error = 'Failed to load assets';
         this.loading = false;
       }
+    });
+
+    // Load recently added assets
+    this.assetService.getRecentlyAddedAssets().subscribe({
+      next: data => this.recentlyAdded = data,
+      error: () => this.recentlyAdded = []
+    });
+
+    // Load recently updated assets
+    this.assetService.getRecentlyUpdatedAssets().subscribe({
+      next: data => this.recentlyUpdated = data,
+      error: () => this.recentlyUpdated = []
     });
   }
 }

@@ -1,0 +1,54 @@
+[2025-10-30T16:25:43.493Z] USER: admin | ACTION: add
+DETAILS: Added asset: {"Terminal":"T1","Location":"Control Room","Type":"Workstation","End_User":"","Host_Name":"Sample_Workstation","DA_Asset":"TEST","Purpose":"TEST","Model_Number":"","Serial_Number":"","Tag_Number":"","LPO":"","Remarks":"","Asset_Belongs_to":"","Operating_System":"","System_Manufacturer":"","Total_Physical_Memory":"","HardDisk":"","OSArchitecture":"","USB_LAN_Extender":"","PATH_A_IP":"","PATH_A_SubnestMask":"","PATH_A_Gateway":"","PATH_B_IP":"","PATH_B_SubnestMask":"","PATH_B_Gateway":"","MS_Office":"","AntiVirus":""}
+
+[2025-10-30T16:26:42.687Z] USER: admin | ACTION: update
+DETAILS: Updated asset: {"ID":4038,"Terminal":"T1","Location":"TEST","Purpose":"TEST","Type":"TEST","End_User":"","Host_Name":"TEST","Model_Number":"","Serial_Number":"","Tag_Number":"","DA_Asset":"TEST","LPO":"","Remarks":"","Asset_Belongs_to":"","Operating_System":"","System_Manufacturer":"","Total_Physical_Memory":"","HardDisk":"","OSArchitecture":"","USB_LAN_Extender":"","PATH_A_IP":"","PATH_A_SubnestMask":"","PATH_A_Gateway":"","PATH_B_IP":"","PATH_B_SubnestMask":"","PATH_B_Gateway":"","MS_Office":"","AntiVirus":"","CreatedAt":"2025-10-30T16:25:43.603Z","UpdatedAt":"2025-10-30T16:26:42.670Z"}
+
+[2025-10-30T16:41:48.739Z] USER: admin | ACTION: add
+DETAILS: Added asset: {"Terminal":"test","Location":"test","Type":"test","End_User":"test","Host_Name":"","DA_Asset":"","Purpose":"","Model_Number":"","Serial_Number":"","Tag_Number":"","LPO":"","Remarks":"","Asset_Belongs_to":"","Operating_System":"","System_Manufacturer":"","Total_Physical_Memory":"","HardDisk":"","OSArchitecture":"","USB_LAN_Extender":"","PATH_A_IP":"","PATH_A_SubnestMask":"","PATH_A_Gateway":"","PATH_B_IP":"","PATH_B_SubnestMask":"","PATH_B_Gateway":"","MS_Office":"","AntiVirus":""}
+
+[2025-10-30T18:11:15.374Z] USER: admin | ACTION: login_failed
+DETAILS: Login error for admin: undefined
+
+[2025-10-30T18:14:54.448Z] USER: admin | ACTION: login_failed
+DETAILS: Login error for admin: undefined
+
+[2025-10-30T18:17:00.175Z] USER: admin | ACTION: login_failed
+DETAILS: Login failed for admin
+
+[2025-10-30T18:17:05.406Z] USER: admin | ACTION: login_failed
+DETAILS: Login failed for admin
+
+[2025-10-30T18:18:17.940Z] USER: admin | ACTION: login_failed
+DETAILS: Login failed for admin
+
+[2025-10-30T18:27:19.136Z] USER: admin | ACTION: login_failed
+DETAILS: Login failed for admin
+
+[2025-10-30T18:27:21.354Z] USER: admin | ACTION: login_failed
+DETAILS: Login failed for admin
+
+[2025-10-30T18:30:31.422Z] USER: admin | ACTION: login_failed
+DETAILS: Login failed for admin
+
+[2025-10-30T18:32:34.883Z] USER: admin | ACTION: login_failed
+DETAILS: Login failed for admin
+
+[2025-10-30T18:38:25.839Z] USER: admin | ACTION: login
+DETAILS: User logged in successfully.
+
+[2025-10-30T19:00:23.512Z] USER: admin | ACTION: login_failed
+DETAILS: Login error for admin: Http failure response for http://localhost:4200/api/login: 404 Not Found
+
+[2025-10-30T19:18:04.525Z] USER: admin | ACTION: login_failed
+DETAILS: Login error for admin: Http failure response for http://localhost:4200/api/login: 404 Not Found
+
+[2025-10-30T20:19:31.642Z] USER: admin | ACTION: add
+DETAILS: Added asset: {"Terminal":"test","Location":"test","Type":"test","End_User":"","Host_Name":"","DA_Asset":"","Purpose":"","Model_Number":"","Serial_Number":"","Tag_Number":"","LPO":"","Remarks":"","Asset_Belongs_to":"","Operating_System":"","System_Manufacturer":"","Total_Physical_Memory":"","HardDisk":"","OSArchitecture":"","USB_LAN_Extender":"","PATH_A_IP":"","PATH_A_SubnestMask":"","PATH_A_Gateway":"","PATH_B_IP":"","PATH_B_SubnestMask":"","PATH_B_Gateway":"","MS_Office":"","AntiVirus":""}
+
+[2025-10-30T20:19:50.660Z] USER: admin | ACTION: delete
+DETAILS: Deleted asset: {"ID":4039,"Terminal":"test","Location":"test","Purpose":"","Type":"test","End_User":"test","Host_Name":"","Model_Number":"","Serial_Number":"","Tag_Number":"","DA_Asset":"","LPO":"","Remarks":"","Asset_Belongs_to":"","Operating_System":"","System_Manufacturer":"","Total_Physical_Memory":"","HardDisk":"","OSArchitecture":"","USB_LAN_Extender":"","PATH_A_IP":"","PATH_A_SubnestMask":"","PATH_A_Gateway":"","PATH_B_IP":"","PATH_B_SubnestMask":"","PATH_B_Gateway":"","MS_Office":"","AntiVirus":"","CreatedAt":"2025-10-30T16:41:48.857Z","UpdatedAt":null}
+
+[2025-10-31T03:14:26.777Z] USER: admin | ACTION: login
+DETAILS: User logged in successfully.
+

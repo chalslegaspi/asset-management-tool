@@ -1,6 +1,6 @@
 import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar'; // <-- ADD THIS
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
@@ -9,6 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { LogService } from '../log.service'; // <-- ADD THIS
 
 @Component({
   selector: 'app-add-asset-dialog',
@@ -37,7 +38,8 @@ export class AddAssetDialogComponent {
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: { allColumns: string[] } | null,
     public dialogRef: MatDialogRef<AddAssetDialogComponent>,
-    private snackBar: MatSnackBar 
+    private snackBar: MatSnackBar,
+    private logService: LogService // <-- ADD THIS
   ) {
     if (data && Array.isArray(data.allColumns) && data.allColumns.length > 0) {
       this.columns = data.allColumns;
@@ -66,7 +68,12 @@ export class AddAssetDialogComponent {
         assetToAdd[col] = this.asset[col] ?? '';
       }
     }
-    // Show snackbar before closing, for instant feedback
+    // LOG ASSET ADD
+    this.logService.log(
+      'add',
+      `Added asset: ${JSON.stringify(assetToAdd)}`,
+      localStorage.getItem('username') || 'unknown'
+    );
     this.snackBar.open('Asset submitted!', 'Close', {
       duration: 5000,
       horizontalPosition: 'right',
